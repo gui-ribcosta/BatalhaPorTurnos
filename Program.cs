@@ -1,48 +1,99 @@
 Console.WriteLine("=== BATALHA POR TURNOS ===");
 
 Personagem heroi = new Personagem("Herói", 100, 14, 22);
-Personagem monstro = new Personagem("Goblin", 30, 5, 9);
 Random sorteador = new Random();
 List<int> pocoes = new List<int> { 30, 30, 30 };
 
-while (heroi.Vida > 0 && monstro.Vida > 0)
+Console.WriteLine("1 - Fácil | 2 - Normal | 3 - Difícil");
+Console.Write("Dificuldade: ");
+string? escolhaDificuldade = Console.ReadLine();
+if (escolhaDificuldade == null)
 {
-    Console.WriteLine($"\n{heroi.Nome}: {heroi.Vida}/{heroi.VidaMaxima} PV");
-    Console.WriteLine($"{monstro.Nome}: {monstro.Vida}/{monstro.VidaMaxima} PV");
-    Console.WriteLine($"Poções disponíveis: {pocoes.Count}");
-    Console.Write("1 - Atacar | 2 - Usar poção: ");
+    return;
+}
 
-    string? entrada = Console.ReadLine();
-    if (entrada == null)
-    {
-        return;
-    }
+int bonusVida = 0;
+int bonusDano = 0;
+string nomeDificuldade = "Normal";
 
-    switch (entrada)
+switch (escolhaDificuldade)
+{
+    case "1":
+        bonusVida = -8;
+        bonusDano = -3;
+        nomeDificuldade = "Fácil";
+        break;
+    case "3":
+        bonusVida = 8;
+        bonusDano = 3;
+        nomeDificuldade = "Difícil";
+        break;
+}
+
+List<Personagem> monstros = new List<Personagem>
+{
+    new Personagem("Goblin", 38 + bonusVida, 6 + bonusDano, 10 + bonusDano),
+    new Personagem("Orc", 54 + bonusVida, 9 + bonusDano, 14 + bonusDano),
+    new Personagem("Ogro", 70 + bonusVida, 12 + bonusDano, 17 + bonusDano)
+};
+
+Console.WriteLine($"Dificuldade escolhida: {nomeDificuldade}");
+
+for (int indice = 0; indice < monstros.Count; indice++)
+{
+    Personagem monstro = monstros[indice];
+    Console.WriteLine($"\n--- Batalha {indice + 1}/{monstros.Count} | {monstro.Nome} ---");
+
+    while (heroi.Vida > 0 && monstro.Vida > 0)
     {
-        case "1":
-            Atacar(heroi, monstro, sorteador, 20);
-            break;
-        case "2":
-            if (!UsarPocao(heroi, pocoes))
-            {
+        Console.WriteLine($"\n{heroi.Nome}: {heroi.Vida}/{heroi.VidaMaxima} PV");
+        Console.WriteLine($"{monstro.Nome}: {monstro.Vida}/{monstro.VidaMaxima} PV");
+        Console.WriteLine($"Poções disponíveis: {pocoes.Count}");
+        Console.Write("1 - Atacar | 2 - Usar poção: ");
+
+        string? entrada = Console.ReadLine();
+        if (entrada == null)
+        {
+            return;
+        }
+
+        switch (entrada)
+        {
+            case "1":
+                Atacar(heroi, monstro, sorteador, 20);
+                break;
+            case "2":
+                if (!UsarPocao(heroi, pocoes))
+                {
+                    continue;
+                }
+                break;
+            default:
+                Console.WriteLine("Opção inválida. Escolha 1 ou 2.");
                 continue;
-            }
-            break;
-        default:
-            Console.WriteLine("Opção inválida. Escolha 1 ou 2.");
-            continue;
+        }
+
+        if (monstro.Vida > 0)
+        {
+            Atacar(monstro, heroi, sorteador, 0);
+        }
     }
 
-    if (monstro.Vida > 0)
+    if (heroi.Vida == 0)
     {
-        Atacar(monstro, heroi, sorteador, 0);
+        break;
+    }
+
+    Console.WriteLine($"{monstro.Nome} foi derrotado!");
+    if (indice + 1 < monstros.Count)
+    {
+        Console.WriteLine($"Próximo monstro: {monstros[indice + 1].Nome}.");
     }
 }
 
 if (heroi.Vida > 0)
 {
-    Console.WriteLine($"Vitória! {monstro.Nome} foi derrotado.");
+    Console.WriteLine($"\nVitória! Você derrotou todos os monstros com {heroi.Vida} PV restantes.");
 }
 else
 {
