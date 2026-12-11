@@ -4,26 +4,38 @@ Personagem heroi = new Personagem("Herói", 100, 14, 22);
 Random sorteador = new Random();
 List<int> pocoes = new List<int> { 30, 30, 30 };
 
-Console.WriteLine("1 - Fácil | 2 - Normal | 3 - Difícil");
-Console.Write("Dificuldade: ");
-string? escolhaDificuldade = Console.ReadLine();
-if (escolhaDificuldade == null)
+int dificuldade;
+do
 {
-    return;
-}
+    Console.WriteLine("1 - Fácil | 2 - Normal | 3 - Difícil");
+    Console.Write("Dificuldade: ");
+    string? entrada = Console.ReadLine();
+    if (entrada == null)
+    {
+        Console.WriteLine("Sessão encerrada.");
+        return;
+    }
+
+    if (int.TryParse(entrada, out dificuldade) && dificuldade >= 1 && dificuldade <= 3)
+    {
+        break;
+    }
+
+    Console.WriteLine("Dificuldade inválida. Escolha 1, 2 ou 3.");
+} while (true);
 
 int bonusVida = 0;
 int bonusDano = 0;
 string nomeDificuldade = "Normal";
 
-switch (escolhaDificuldade)
+switch (dificuldade)
 {
-    case "1":
+    case 1:
         bonusVida = -8;
         bonusDano = -3;
         nomeDificuldade = "Fácil";
         break;
-    case "3":
+    case 3:
         bonusVida = 8;
         bonusDano = 3;
         nomeDificuldade = "Difícil";
@@ -54,15 +66,22 @@ for (int indice = 0; indice < monstros.Count; indice++)
         string? entrada = Console.ReadLine();
         if (entrada == null)
         {
+            Console.WriteLine("Sessão encerrada.");
             return;
         }
 
-        switch (entrada)
+        if (!int.TryParse(entrada, out int acao))
         {
-            case "1":
+            Console.WriteLine("Opção inválida. Escolha 1 ou 2.");
+            continue;
+        }
+
+        switch (acao)
+        {
+            case 1:
                 Atacar(heroi, monstro, sorteador, 20);
                 break;
-            case "2":
+            case 2:
                 if (!UsarPocao(heroi, pocoes))
                 {
                     continue;
@@ -123,6 +142,12 @@ static bool UsarPocao(Personagem heroi, List<int> pocoes)
     if (pocoes.Count == 0)
     {
         Console.WriteLine("Você não tem poções.");
+        return false;
+    }
+
+    if (heroi.Vida == heroi.VidaMaxima)
+    {
+        Console.WriteLine("Sua vida já está cheia. A poção foi guardada.");
         return false;
     }
 
