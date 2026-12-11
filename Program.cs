@@ -3,12 +3,14 @@ Console.WriteLine("=== BATALHA POR TURNOS ===");
 Personagem heroi = new Personagem("Herói", 100, 14, 22);
 Personagem monstro = new Personagem("Goblin", 30, 5, 9);
 Random sorteador = new Random();
+List<int> pocoes = new List<int> { 30, 30, 30 };
 
 while (heroi.Vida > 0 && monstro.Vida > 0)
 {
     Console.WriteLine($"\n{heroi.Nome}: {heroi.Vida}/{heroi.VidaMaxima} PV");
     Console.WriteLine($"{monstro.Nome}: {monstro.Vida}/{monstro.VidaMaxima} PV");
-    Console.Write("1 - Atacar: ");
+    Console.WriteLine($"Poções disponíveis: {pocoes.Count}");
+    Console.Write("1 - Atacar | 2 - Usar poção: ");
 
     string? entrada = Console.ReadLine();
     if (entrada == null)
@@ -16,13 +18,21 @@ while (heroi.Vida > 0 && monstro.Vida > 0)
         return;
     }
 
-    if (entrada != "1")
+    switch (entrada)
     {
-        Console.WriteLine("Escolha 1 para atacar.");
-        continue;
+        case "1":
+            Atacar(heroi, monstro, sorteador);
+            break;
+        case "2":
+            if (!UsarPocao(heroi, pocoes))
+            {
+                continue;
+            }
+            break;
+        default:
+            Console.WriteLine("Opção inválida. Escolha 1 ou 2.");
+            continue;
     }
-
-    Atacar(heroi, monstro, sorteador);
 
     if (monstro.Vida > 0)
     {
@@ -49,4 +59,25 @@ static void Atacar(Personagem atacante, Personagem alvo, Random sorteador)
     }
 
     Console.WriteLine($"{atacante.Nome} causou {dano} de dano. {alvo.Nome} ficou com {alvo.Vida} PV.");
+}
+
+static bool UsarPocao(Personagem heroi, List<int> pocoes)
+{
+    if (pocoes.Count == 0)
+    {
+        Console.WriteLine("Você não tem poções.");
+        return false;
+    }
+
+    int vidaAnterior = heroi.Vida;
+    heroi.Vida = heroi.Vida + pocoes[0];
+    if (heroi.Vida > heroi.VidaMaxima)
+    {
+        heroi.Vida = heroi.VidaMaxima;
+    }
+
+    pocoes.RemoveAt(0);
+    int cura = heroi.Vida - vidaAnterior;
+    Console.WriteLine($"Poção usada. Você recuperou {cura} PV e ficou com {heroi.Vida} PV.");
+    return true;
 }
