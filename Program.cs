@@ -21,7 +21,7 @@ while (heroi.Vida > 0 && monstro.Vida > 0)
     switch (entrada)
     {
         case "1":
-            Atacar(heroi, monstro, sorteador);
+            Atacar(heroi, monstro, sorteador, 20);
             break;
         case "2":
             if (!UsarPocao(heroi, pocoes))
@@ -36,7 +36,7 @@ while (heroi.Vida > 0 && monstro.Vida > 0)
 
     if (monstro.Vida > 0)
     {
-        Atacar(monstro, heroi, sorteador);
+        Atacar(monstro, heroi, sorteador, 0);
     }
 }
 
@@ -49,9 +49,15 @@ else
     Console.WriteLine("Derrota! O herói chegou a 0 PV.");
 }
 
-static void Atacar(Personagem atacante, Personagem alvo, Random sorteador)
+static void Atacar(Personagem atacante, Personagem alvo, Random sorteador, int chanceCritico)
 {
     int dano = sorteador.Next(atacante.DanoMinimo, atacante.DanoMaximo + 1);
+    if (chanceCritico > 0 && sorteador.Next(1, 101) <= chanceCritico)
+    {
+        dano = dano * 2;
+        Console.WriteLine("Ataque crítico! Dano dobrado.");
+    }
+
     alvo.Vida = alvo.Vida - dano;
     if (alvo.Vida < 0)
     {
