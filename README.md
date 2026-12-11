@@ -48,4 +48,4 @@ No Fácil, cada inimigo recebe −8 PV e −3 em cada limite de dano. No Difíci
 ## Autores
 
 - Guilherme Ribeiro Costa Menezes
-- **[Preencher com o nome completo da outra pessoa da dupla]**
+- Gustavo
